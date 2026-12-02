@@ -19,6 +19,8 @@ export default defineConfig((ctx) => {
       'contributions.css',
       'accounts.css',
       'editors.css',
+      'poy.css',
+      'poy-admin.css',
     ],
 
     extras: ['material-icons-outlined'],

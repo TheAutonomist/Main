@@ -75,64 +75,20 @@
     </div>
 
     <q-dialog v-model="formOpen" :maximized="$q.screen.lt.sm" persistent>
-      <q-card class="team-form">
-        <div class="team-form__head">
-          <div class="team-form__heading">{{ editingId ? '編輯資料' : '新增編輯' }}</div>
+      <q-card class="form-dialog">
+        <div class="form-dialog__head">
+          <div class="form-dialog__heading">{{ editingId ? '編輯資料' : '新增編輯' }}</div>
           <q-space />
           <q-btn flat round dense icon="o_close" v-close-popup />
         </div>
 
-        <div class="team-form__body">
-          <div class="team-form__photo">
-            <div class="team-form__adjust">
-              <EditorPhoto
-                class="team-form__preview"
-                :src="form.photo"
-                :x="form.photoX"
-                :y="form.photoY"
-                :zoom="form.photoZoom"
-                adjustable
-                @move="(x, y) => ((form.photoX = x), (form.photoY = y))"
-              >
-                <q-icon name="o_person" size="56px" />
-              </EditorPhoto>
-              <template v-if="form.photo">
-                <div class="team-form__zoom">
-                  <q-icon name="o_zoom_out" size="18px" />
-                  <q-slider v-model="form.photoZoom" :min="1" :max="3" :step="0.05" dense color="primary" />
-                  <q-icon name="o_zoom_in" size="18px" />
-                </div>
-                <div class="team-form__hint">
-                  拖曳照片調整位置
-                  <q-btn
-                    flat
-                    dense
-                    no-caps
-                    size="sm"
-                    color="primary"
-                    label="重設"
-                    @click="resetPosition"
-                  />
-                </div>
-              </template>
-            </div>
-            <div class="team-form__photo-btns">
-              <q-btn
-                outline
-                no-caps
-                dense
-                color="primary"
-                icon="o_upload"
-                label="上傳照片"
-                :loading="processing"
-                @click="fileInput?.click()"
-              />
-              <q-btn flat no-caps dense color="primary" icon="o_photo_library" label="從圖庫選擇" @click="pickerOpen = true" />
-              <q-btn v-if="form.photo" flat no-caps dense color="grey-8" label="移除" @click="setPhoto('')" />
-            </div>
-            <input ref="fileInput" type="file" accept="image/*" hidden @change="onFile" />
-          </div>
-
+        <div class="form-dialog__body">
+          <PhotoField
+            v-model:photo="form.photo"
+            v-model:x="form.photoX"
+            v-model:y="form.photoY"
+            v-model:zoom="form.photoZoom"
+          />
           <q-input v-model="form.name" outlined dense label="姓名" maxlength="60" autofocus />
           <q-input v-model="form.title" outlined dense label="職稱" maxlength="60" />
           <q-input
@@ -147,7 +103,7 @@
           />
         </div>
 
-        <div class="team-form__foot">
+        <div class="form-dialog__foot">
           <q-btn flat no-caps label="取消" color="grey-8" v-close-popup />
           <q-btn
             unelevated
@@ -162,8 +118,6 @@
         </div>
       </q-card>
     </q-dialog>
-
-    <PhotoPicker v-model="pickerOpen" :current="form.photo" @select="setPhoto" />
   </q-page>
 </template>
 
@@ -172,7 +126,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useMeta, useQuasar } from 'quasar';
 import EditorPhoto from '@/components/EditorPhoto.vue';
 import EmptyState from '@/components/EmptyState.vue';
-import PhotoPicker from '@/components/PhotoPicker.vue';
+import PhotoField from '@/components/PhotoField.vue';
 import {
   createEditor,
   deleteEditor,
@@ -183,7 +137,6 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { errorMessage } from '@/utils/errors';
 import { initial } from '@/utils/format';
-import { resizePhotoDataUrl } from '@/utils/image';
 import type { Editor, EditorDraft } from '@/types/models';
 
 useMeta({ title: '編輯群' });
@@ -197,11 +150,8 @@ const reordering = ref(false);
 const deleting = ref('');
 
 const formOpen = ref(false);
-const pickerOpen = ref(false);
 const editingId = ref('');
 const saving = ref(false);
-const processing = ref(false);
-const fileInput = ref<HTMLInputElement | null>(null);
 const form = reactive<EditorDraft>({
   name: '',
   title: '',
@@ -235,32 +185,6 @@ function openForm(e?: Editor) {
     photoZoom: e?.photoZoom ?? 1,
   });
   formOpen.value = true;
-}
-
-function resetPosition() {
-  form.photoX = 50;
-  form.photoY = 50;
-  form.photoZoom = 1;
-}
-
-function setPhoto(url: string) {
-  form.photo = url;
-  resetPosition();
-}
-
-async function onFile(ev: Event) {
-  const input = ev.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = '';
-  if (!file) return;
-  processing.value = true;
-  try {
-    setPhoto(await resizePhotoDataUrl(file));
-  } catch {
-    $q.notify({ type: 'negative', message: '無法讀取圖片' });
-  } finally {
-    processing.value = false;
-  }
 }
 
 async function save() {

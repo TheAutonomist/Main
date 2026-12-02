@@ -24,7 +24,7 @@ Sign in with Google and pick an account in the emulator popup:
 
 ```bash
 npm run typecheck
-npm run test:rules     # 44 checks of firestore.rules against the role model
+npm run test:rules     # 96 checks of firestore.rules (roles, contributions, voting)
 ```
 
 ## Roles
@@ -50,11 +50,30 @@ Firestore → `users/{your uid}` and set `role` to `developer`.
 | `/category/:key` | 分類 (`analysis`, `observation`, `commentary`, `letters`) | everyone |
 | `/articles/:id` | 文章 | everyone (drafts: staff) |
 | `/about` | 關於 (editable in place by staff) | everyone |
+| `/person-of-the-year/:year?` | 年度人物 (latest year, or a past one) | everyone |
+| `/person-of-the-year/vote` | 年度人物票選 (`?poll=<id>`; drafts preview for staff) | everyone (voting: signed in) |
 | `/contributions` | 投稿 / 我的投稿 / 審核 (`?tab=review`) | signed in (審核: staff) |
 | `/editor` | 編輯台 | staff |
 | `/articles/:id/editor` | 文章管理 | staff |
 | `/accounts` | 帳號管理 | developer, chief |
 | `/team` | 編輯群 | staff |
+| `/honorees` | 年度人物管理 | staff |
+| `/polls` | 投票管理 | staff |
+
+## 年度人物 voting
+
+- `polls/{id}` is a poll: `draft` (staff only) → `open` → `closed`, with an optional deadline
+  after which it counts as closed. `results` sets when counts go public: `live`, `closed`
+  (after the deadline or close) or `hidden`.
+- `nominees/{id}` and `tallies/{id}` (the vote count) live under the poll; staff create a
+  tally at zero with each nominee.
+- A vote is one batch: `votes/{uid}` (the ballot) plus `+1` on that nominee's tally. The rules
+  check the two against each other (`getAfter`), so each account votes once, can't count a
+  vote twice or for someone else, and no one (staff included) can edit a count.
+- Ballots are readable only by the voter. Staff see totals, not who voted for whom.
+- From a closed poll, 設為年度人物 turns a nominee into a draft in `honorees/{id}`,
+  which 年度人物管理 publishes.
+- One account per Google login is the only limit on voting; anyone can sign in.
 
 ## Deploy
 

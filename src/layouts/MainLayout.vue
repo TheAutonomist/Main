@@ -170,6 +170,7 @@
         </router-link>
         <CategoryLine class="ta-footer__cats" />
         <nav class="ta-footer__links">
+          <router-link :to="{ name: 'person-of-the-year' }">年度人物</router-link>
           <router-link :to="{ name: 'about' }">關於</router-link>
           <router-link :to="{ name: 'contributions' }">投稿</router-link>
           <a v-if="about.instagram" :href="about.instagram" target="_blank" rel="noopener">Instagram</a>
@@ -217,6 +218,7 @@ const backstage = computed(
 );
 
 const mainLinks = computed<NavLink[]>(() => [
+  { label: '年度人物', icon: 'o_military_tech', to: { name: 'person-of-the-year' } },
   { label: '關於', icon: 'o_info', to: { name: 'about' } },
   { label: '投稿', icon: 'o_edit_note', to: { name: 'contributions' } },
   ...(auth.isStaff ? [{ label: '編輯台', icon: 'o_dashboard', to: { name: 'editor' } }] : []),
@@ -232,6 +234,8 @@ const backstageTabs = computed<NavLink[]>(() => [
   { label: '文章', icon: 'o_article', to: { name: 'editor' } },
   { label: '投稿審核', icon: 'o_inbox', to: { name: 'contributions', query: { tab: 'review' } } },
   { label: '編輯群', icon: 'o_groups', to: { name: 'team' } },
+  { label: '年度人物', icon: 'o_military_tech', to: { name: 'honorees' } },
+  { label: '投票', icon: 'o_how_to_vote', to: { name: 'polls' } },
   ...(auth.canManageAccounts
     ? [{ label: '帳號', icon: 'o_manage_accounts', to: { name: 'accounts' } }]
     : []),

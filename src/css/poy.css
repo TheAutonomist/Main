@@ -1,0 +1,525 @@
+/* ── Person of the year (年度人物) ──────────────────── */
+.poy-page,
+.vote-page {
+  padding-bottom: 72px;
+}
+
+/* Hero: the brand arc banner, with the honoree's portrait straddling the arc's edge */
+.poy-hero__kicker {
+  font-family: var(--ta-display);
+  font-size: 13px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.poy-hero__year {
+  margin: 10px 0 6px;
+  font-family: var(--ta-display);
+  font-size: clamp(64px, 9vw, 128px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.poy-hero__title {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: clamp(26px, 3.2vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.3em;
+}
+
+.poy-hero__photo {
+  width: clamp(168px, 24vw, 300px);
+  height: clamp(168px, 24vw, 300px);
+  box-shadow: 0 0 0 6px var(--ta-white);
+}
+
+.poy {
+  position: relative;
+}
+
+.poy__tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 16px;
+}
+
+/* Open poll call to action */
+.poy-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  max-width: var(--ta-read);
+  margin: 36px auto 0;
+  padding: 18px 22px;
+  background: var(--ta-green);
+  color: var(--ta-cream);
+  transition: background 0.15s;
+}
+
+.poy-cta:hover {
+  background: var(--ta-green-deep);
+}
+
+.poy-cta__badge {
+  padding: 1px 8px;
+  border: 1px solid rgba(245, 245, 242, 0.6);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.poy-cta__title {
+  font-family: var(--ta-serif);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.poy-cta__meta {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.poy-cta__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+}
+
+/* Featured year */
+.poy-feature {
+  max-width: var(--ta-read);
+  margin: 56px auto 0;
+}
+
+.poy-person + .poy-person {
+  margin-top: 64px;
+  padding-top: 48px;
+  border-top: 1px solid var(--ta-line);
+}
+
+.poy-person__photo {
+  width: 144px;
+  height: 144px;
+  margin-bottom: 20px;
+  font-family: var(--ta-display);
+  font-size: 48px;
+  color: var(--ta-green);
+}
+
+.poy-person__name {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: clamp(32px, 4.4vw, 52px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+}
+
+.poy-person__title {
+  margin-top: 8px;
+  font-size: 15px;
+  letter-spacing: 0.16em;
+  color: var(--ta-green);
+}
+
+.poy-person__citation {
+  margin-top: 32px;
+}
+
+.poy-person__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ta-line);
+}
+
+.poy-person__links a,
+.vote__foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--ta-green);
+}
+
+.poy-person__links a:hover,
+.vote__foot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Past years */
+.poy-archive {
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid var(--ta-line);
+}
+
+.poy-archive__title {
+  margin: 0 0 36px;
+  text-align: center;
+  font-family: var(--ta-serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ta-green);
+}
+
+.poy-archive__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 40px 32px;
+}
+
+.poy-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--ta-ink);
+}
+
+.poy-card__photo {
+  width: 136px;
+  height: 136px;
+  margin-bottom: 14px;
+  font-family: var(--ta-display);
+  font-size: 44px;
+  color: var(--ta-green);
+  transition: box-shadow 0.15s;
+}
+
+.poy-card:hover .poy-card__photo {
+  box-shadow:
+    0 0 0 3px var(--ta-paper),
+    0 0 0 4px var(--ta-green);
+}
+
+.poy-card__year {
+  font-family: var(--ta-display);
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--ta-green);
+}
+
+.poy-card__name {
+  margin-top: 4px;
+  font-family: var(--ta-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.poy-card__title {
+  margin-top: 2px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ta-ink-3);
+}
+
+/* ── Voting ───────────────────────────────────── */
+.vote-hero__title {
+  margin: 10px 0 14px;
+  font-family: var(--ta-serif);
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+}
+
+.vote-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+.vote-hero__phase {
+  padding: 1px 10px;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.vote-hero__phase.is-open {
+  background: var(--ta-cream);
+  border-color: var(--ta-cream);
+  color: var(--ta-green);
+}
+
+/* The year split across the arc, like 自治｜學人 in the banner */
+.vote-hero__year {
+  font-family: var(--ta-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  gap: 0.35em;
+}
+
+.vote {
+  padding-top: 32px;
+}
+
+.vote__polls {
+  margin-bottom: 20px;
+}
+
+.vote .notice {
+  flex-wrap: wrap;
+  max-width: var(--ta-read);
+}
+
+.vote__login {
+  padding: 0 14px;
+}
+
+.vote__mine-note {
+  margin-left: auto;
+  color: var(--ta-ink-3);
+}
+
+.vote__desc {
+  max-width: var(--ta-read);
+  margin: 28px 0 0;
+  font-family: var(--ta-serif);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--ta-ink-2);
+  white-space: pre-line;
+}
+
+.vote__total {
+  margin-top: 24px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  color: var(--ta-ink-3);
+}
+
+.vote__total b {
+  font-family: var(--ta-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ta-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.vote__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.nominee {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px 24px;
+  background: var(--ta-white);
+  border: 1px solid var(--ta-line);
+  transition: border-color 0.15s;
+}
+
+.nominee.is-mine,
+.nominee.is-top {
+  border-color: var(--ta-green);
+  box-shadow: inset 0 0 0 1px var(--ta-green);
+}
+
+.nominee__flag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 1px 8px;
+  background: var(--ta-green);
+  color: var(--ta-cream);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.nominee__photo,
+.nominee .q-skeleton.nominee__photo {
+  width: 128px;
+  height: 128px;
+  margin-bottom: 18px;
+  font-family: var(--ta-display);
+  font-size: 44px;
+  color: var(--ta-green);
+}
+
+.nominee__name {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+}
+
+.nominee__title {
+  margin-top: 4px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ta-green);
+}
+
+.nominee__bio {
+  align-self: stretch;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ta-ink-2);
+  text-align: left;
+  white-space: pre-line;
+}
+
+.nominee__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.nominee__bar,
+.admin-row__bar {
+  height: 6px;
+  background: var(--ta-green-tint);
+  overflow: hidden;
+}
+
+.nominee__bar span,
+.admin-row__bar span {
+  display: block;
+  height: 100%;
+  background: var(--ta-green);
+  transition: width 0.4s ease;
+}
+
+.nominee__count {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ta-ink-3);
+}
+
+.nominee__count b {
+  font-family: var(--ta-display);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ta-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The display face draws % like ⁰/₀ */
+.nominee__count small {
+  margin-left: 1px;
+  font-family: var(--ta-sans);
+  font-size: 13px;
+}
+
+.nominee__mine {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  background: var(--ta-green-mist);
+  color: var(--ta-green);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.vote__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ta-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nominee__bar span,
+  .admin-row__bar span {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Cream text would vanish past the arc onto white: keep it inside the green */
+  .poy-hero .arc-banner__left,
+  .vote-hero .arc-banner__left {
+    padding-right: 44%;
+  }
+
+  /* The portrait sits at the bottom of the arc on phones: keep the text clear of it */
+  .poy-hero--photo .arc-banner__left {
+    padding-bottom: 204px;
+  }
+
+  .poy-hero__kicker {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+  }
+
+  .vote-hero__title {
+    font-size: 24px;
+    text-wrap: balance;
+  }
+
+  .poy-hero__photo {
+    width: 140px;
+    height: 140px;
+    box-shadow: 0 0 0 4px var(--ta-white);
+  }
+
+  .poy-feature {
+    margin-top: 40px;
+  }
+
+  .poy-archive {
+    margin-top: 56px;
+  }
+
+  .poy-archive__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 16px;
+  }
+
+  .poy-card__photo {
+    width: 112px;
+    height: 112px;
+  }
+
+  .vote-hero__year {
+    font-size: 48px;
+  }
+}
+
+@media (max-width: 599px) {
+  .poy-cta__go {
+    margin-left: 0;
+  }
+
+  .vote__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

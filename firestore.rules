@@ -62,12 +62,17 @@ service cloud.firestore {
     }
 
     // ── article ──────────────────────────────────────────────
+    function optionalLink(d, key) {
+      return !(key in d) || (d[key] is string && d[key].size() <= 500);
+    }
+
     function validArticle(d) {
       return d.title is string && d.title.size() <= 200
         && d.content is string && d.content.size() <= 900000
         && d.category in categories()
         && d.status in ['draft', 'published', 'archived']
-        && (!('instagramUrl' in d) || (d.instagramUrl is string && d.instagramUrl.size() <= 500))
+        && optionalLink(d, 'instagramUrl')
+        && optionalLink(d, 'threadsUrl')
         && (!('appendix' in d) || (d.appendix is string && d.appendix.size() <= 100000));
     }
 
@@ -109,14 +114,19 @@ service cloud.firestore {
     }
 
     // ── editors (about page) ──────────────────────────────
+    // Circular portrait: photo (data URL or library URL) plus focal point and zoom
+    function validPhoto(d) {
+      return d.photo is string && d.photo.size() <= 400000
+        && (!('photoX' in d) || (d.photoX is number && d.photoX >= 0 && d.photoX <= 100))
+        && (!('photoY' in d) || (d.photoY is number && d.photoY >= 0 && d.photoY <= 100))
+        && (!('photoZoom' in d) || (d.photoZoom is number && d.photoZoom >= 1 && d.photoZoom <= 3));
+    }
+
     function validEditor(d) {
       return d.name is string && d.name.size() > 0 && d.name.size() <= 60
         && d.title is string && d.title.size() <= 60
         && d.bio is string && d.bio.size() <= 2000
-        && d.photo is string && d.photo.size() <= 400000
-        && (!('photoX' in d) || (d.photoX is number && d.photoX >= 0 && d.photoX <= 100))
-        && (!('photoY' in d) || (d.photoY is number && d.photoY >= 0 && d.photoY <= 100))
-        && (!('photoZoom' in d) || (d.photoZoom is number && d.photoZoom >= 1 && d.photoZoom <= 3))
+        && validPhoto(d)
         && d.order is int;
     }
 
@@ -124,6 +134,111 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isStaff() && validEditor(request.resource.data);
       allow delete: if isStaff();
+    }
+
+    // ── person of the year (年度人物) ──────────────────────
+    function validYear(y) {
+      return y is int && y >= 2000 && y <= 2100;
+    }
+
+    function validHonoree(d) {
+      return validYear(d.year)
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.title is string && d.title.size() <= 100
+        && d.citation is string && d.citation.size() <= 100000
+        && d.articleId is string && d.articleId.size() <= 128
+        && d.pollId is string && d.pollId.size() <= 128
+        && d.published is bool
+        && validPhoto(d);
+    }
+
+    match /honorees/{id} {
+      allow read: if resource.data.published == true || isStaff();
+      allow create, update: if isStaff() && validHonoree(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    function validPoll(d) {
+      return validYear(d.year)
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 100
+        && d.description is string && d.description.size() <= 5000
+        && d.status in ['draft', 'open', 'closed']
+        && d.results in ['live', 'closed', 'hidden']
+        && (d.get('closesAt', null) == null || d.closesAt is timestamp);
+    }
+
+    function validNominee(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.title is string && d.title.size() <= 100
+        && d.bio is string && d.bio.size() <= 2000
+        && validPhoto(d)
+        && d.order is int;
+    }
+
+    // Drafts are visible to staff only. Ballots are secret: staff see vote totals, never
+    // who voted for whom, so deleting a poll leaves its (unreadable) ballots behind.
+    match /polls/{pollId} {
+      function poll() {
+        return get(/databases/$(database)/documents/polls/$(pollId)).data;
+      }
+      function ballot(uid) {
+        return /databases/$(database)/documents/polls/$(pollId)/votes/$(uid);
+      }
+      function tally(id) {
+        return /databases/$(database)/documents/polls/$(pollId)/tallies/$(id);
+      }
+      function isPublic(p) {
+        return p.status in ['open', 'closed'];
+      }
+      function ended(p) {
+        return p.status == 'closed'
+          || (p.status == 'open' && p.get('closesAt', null) != null && request.time >= p.closesAt);
+      }
+      function votingOpen() {
+        let p = poll();
+        return p.status == 'open' && !ended(p);
+      }
+      function resultsPublic() {
+        let p = poll();
+        return (p.results == 'live' && isPublic(p)) || (p.results == 'closed' && ended(p));
+      }
+
+      allow read: if isPublic(resource.data) || isStaff();
+      allow create, update: if isStaff() && validPoll(request.resource.data);
+      allow delete: if isStaff();
+
+      match /nominees/{id} {
+        allow read: if isStaff() || isPublic(poll());
+        allow create, update: if isStaff() && validNominee(request.resource.data);
+        allow delete: if isStaff();
+      }
+
+      // Vote counts. Staff open each tally at zero next to its nominee; after that the only
+      // change anyone can make is +1, in the same batch that casts the voter's ballot.
+      match /tallies/{id} {
+        allow read: if isStaff() || resultsPublic();
+        allow create: if isStaff()
+          && request.resource.data.keys().hasOnly(['count'])
+          && request.resource.data.count == 0;
+        allow update: if active() && votingOpen()
+          && changed().hasOnly(['count'])
+          && request.resource.data.count == resource.data.count + 1
+          && !exists(ballot(request.auth.uid))
+          && getAfter(ballot(request.auth.uid)).data.nomineeId == id;
+        allow delete: if isStaff();
+      }
+
+      // One ballot per account, final once cast
+      match /votes/{uid} {
+        allow get: if signedIn() && request.auth.uid == uid;
+        allow create: if active() && request.auth.uid == uid && votingOpen()
+          && request.resource.data.keys().hasOnly(['nomineeId', 'at'])
+          && request.resource.data.nomineeId is string
+          && request.resource.data.at == request.time
+          && exists(/databases/$(database)/documents/polls/$(pollId)/nominees/$(request.resource.data.nomineeId))
+          && getAfter(tally(request.resource.data.nomineeId)).data.count
+            == get(tally(request.resource.data.nomineeId)).data.count + 1;
+      }
     }
 
     // ── site settings ──────────────────────────────

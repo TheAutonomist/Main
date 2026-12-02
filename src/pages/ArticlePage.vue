@@ -37,17 +37,18 @@
           <time v-if="article.publishedAt">{{ formatDate(article.publishedAt) }}</time>
           <q-space />
           <q-btn
-            v-if="instagramHref"
+            v-for="s in socialLinks"
+            :key="s.key"
             flat
             round
             dense
-            :icon="INSTAGRAM_ICON"
-            aria-label="Instagram"
-            :href="instagramHref"
+            :icon="s.icon"
+            :aria-label="s.label"
+            :href="s.href"
             target="_blank"
             rel="noopener"
           >
-            <q-tooltip>Instagram</q-tooltip>
+            <q-tooltip>{{ s.label }}</q-tooltip>
           </q-btn>
           <q-btn flat round dense icon="o_share" aria-label="分享" @click="share">
             <q-tooltip>分享</q-tooltip>
@@ -96,12 +97,12 @@ import ArticleCard from '@/components/ArticleCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import StatusChip from '@/components/StatusChip.vue';
 import { SITE_URL } from '@/config/site';
-import { CATEGORY_LABEL, INSTAGRAM_ICON } from '@/constants';
+import { CATEGORY_LABEL, SOCIAL_LINKS } from '@/constants';
 import { getArticle, listPublished } from '@/services/articles';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/utils/format';
 import { isBlankHtml, sanitize } from '@/utils/html';
-import { parseInstagramUrl } from '@/utils/url';
+import { parseSocialUrl } from '@/utils/url';
 import type { Article } from '@/types/models';
 
 const props = defineProps<{ id: string }>();
@@ -118,8 +119,13 @@ const appendixHtml = computed(() => {
   const a = sanitize(article.value?.appendix ?? '');
   return isBlankHtml(a) ? '' : a;
 });
-// Re-validated on read so a stored non-Instagram URL never becomes a link
-const instagramHref = computed(() => parseInstagramUrl(article.value?.instagramUrl));
+// Re-validated on read so a stored off-platform URL never becomes a link
+const socialLinks = computed(() =>
+  SOCIAL_LINKS.flatMap((s) => {
+    const href = parseSocialUrl(article.value?.[s.key], s.hosts);
+    return href ? [{ ...s, href }] : [];
+  }),
+);
 
 useMeta(() => ({
   title: article.value?.title ?? '',

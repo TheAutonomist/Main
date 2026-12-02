@@ -1,4 +1,4 @@
-// Seeds the local emulators with demo accounts, articles and contributions.
+// Seeds the local emulators with demo accounts, articles, contributions and 年度人物 polls.
 // Usage: npm run emulators   (terminal 1)
 //        npm run seed        (terminal 2)
 //        npm run dev:emu     (terminal 2)
@@ -149,6 +149,84 @@ async function main() {
     email: 'hello@autonomist.test',
     instagram: '',
   });
+
+  // ── Person of the year ─────────────────────────────────
+  const face = (seed) => `https://picsum.photos/seed/${seed}/600/600`;
+  const crop = { photoX: 50, photoY: 50, photoZoom: 1 };
+  const polls = [
+    {
+      id: 'p2026',
+      year: 2026,
+      status: 'open',
+      results: 'live',
+      closesAt: new Date(now + 14 * day),
+      description: '（範例內容）年度人物由讀者票選，每個帳號一票。',
+      nominees: [
+        { id: 'n1', name: '林以安', title: '班聯會議長', votes: 42 },
+        { id: 'n2', name: '陳思齊', title: '校刊社社長', votes: 35 },
+        { id: 'n3', name: '張語涵', title: '學生權益小組召集人', votes: 18 },
+      ],
+    },
+    {
+      id: 'p2025',
+      year: 2025,
+      status: 'closed',
+      results: 'closed',
+      closesAt: new Date(now - 300 * day),
+      description: '',
+      nominees: [
+        { id: 'm1', name: '王柏宇', title: '午休制度改革連署發起人', votes: 128 },
+        { id: 'm2', name: '黃品妤', title: '社團聯合會會長', votes: 97 },
+      ],
+    },
+  ];
+  for (const p of polls) {
+    await adminSet(`polls/${p.id}`, {
+      year: p.year,
+      title: `${p.year} 年度人物票選`,
+      description: p.description,
+      status: p.status,
+      results: p.results,
+      closesAt: p.closesAt,
+      createdAt: new Date(now - 30 * day),
+      updatedAt: new Date(now - 30 * day),
+      updatedBy: uid.chief,
+    });
+    for (const [i, n] of p.nominees.entries()) {
+      await adminSet(`polls/${p.id}/nominees/${n.id}`, {
+        name: n.name,
+        title: n.title,
+        bio: '（範例內容）提名理由：長期投入校園公共事務，推動制度透明化。',
+        photo: face(`autonomist-${n.id}`),
+        ...crop,
+        order: i,
+      });
+      await adminSet(`polls/${p.id}/tallies/${n.id}`, { count: n.votes });
+    }
+  }
+
+  const honoree = (id, year, name, title, extra = {}) =>
+    adminSet(`honorees/${id}`, {
+      year,
+      name,
+      title,
+      citation: P(
+        `（範例內容）${name}在這一年推動了多項校園制度改革，讓學生的聲音被聽見。`,
+        '從發起連署、整理意見，到與校方協商，每一步都公開透明。',
+      ),
+      articleId: '',
+      pollId: '',
+      published: true,
+      photo: face(`autonomist-${id}`),
+      ...crop,
+      createdAt: new Date(now - 60 * day),
+      updatedAt: new Date(now - 60 * day),
+      updatedBy: uid.chief,
+      ...extra,
+    });
+  await honoree('h2025', 2025, '王柏宇', '午休制度改革連署發起人', { pollId: 'p2025', articleId: 'a5' });
+  await honoree('h2024', 2024, '李承恩', '第一屆學生代表');
+  await honoree('h2023', 2023, '吳冠廷', '校務會議學生代表', { photo: '' });
 
   console.log('Seeded emulators. Google accounts (choose one in the sign-in popup):');
   for (const a of ACCOUNTS) console.log(`  ${a.role.padEnd(9)} ${a.email}`);

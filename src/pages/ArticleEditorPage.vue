@@ -190,35 +190,39 @@
           </section>
 
           <section class="ae-panel">
-            <div class="ae-panel__label">
-              Instagram
-              <q-space />
-              <q-btn
-                v-if="instagramHref"
-                flat
-                round
-                dense
-                size="sm"
-                icon="o_open_in_new"
-                aria-label="開啟 Instagram 連結"
-                :href="instagramHref"
-                target="_blank"
-                rel="noopener"
-              />
-            </div>
+            <div class="ae-panel__label">社群連結</div>
             <q-input
-              v-model="form.instagramUrl"
+              v-for="s in socialLinks"
+              :key="s.key"
+              v-model="form[s.key]"
               type="url"
               dense
               outlined
-              clearable
+              hide-bottom-space
               maxlength="500"
-              :placeholder="IG_HINT"
-              :error="instagramInvalid"
-              error-message="請輸入 Instagram 連結"
-              @clear="form.instagramUrl = ''"
+              :placeholder="s.hint"
+              :aria-label="s.label"
+              :error="s.href === null"
+              :error-message="`請輸入 ${s.label} 連結`"
             >
-              <template #prepend><q-icon :name="INSTAGRAM_ICON" size="18px" /></template>
+              <template #prepend>
+                <q-icon :name="s.icon" size="18px">
+                  <q-tooltip>{{ s.label }}</q-tooltip>
+                </q-icon>
+              </template>
+              <template v-if="s.href" #append>
+                <q-btn
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  icon="o_open_in_new"
+                  :aria-label="`開啟 ${s.label} 連結`"
+                  :href="s.href"
+                  target="_blank"
+                  rel="noopener"
+                />
+              </template>
             </q-input>
           </section>
 
@@ -302,7 +306,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import PhotoPicker from '@/components/PhotoPicker.vue';
 import RichEditor from '@/components/RichEditor.vue';
 import StatusChip from '@/components/StatusChip.vue';
-import { CATEGORIES, INSTAGRAM_ICON, LOG_LABEL } from '@/constants';
+import { CATEGORIES, LOG_LABEL, SOCIAL_LINKS } from '@/constants';
 import {
   deleteArticle,
   getArticle,
@@ -315,13 +319,10 @@ import { useAuthStore } from '@/stores/auth';
 import { errorMessage } from '@/utils/errors';
 import { formatDateTime, formatTime, toLocalInput } from '@/utils/format';
 import { isBlankHtml, makeExcerpt } from '@/utils/html';
-import { parseInstagramUrl } from '@/utils/url';
+import { parseSocialUrl } from '@/utils/url';
 import type { Article, ArticleDraft, ArticleLog, ArticleStatus } from '@/types/models';
 
 const props = defineProps<{ id: string }>();
-
-// URL hint lives in script to avoid vue-tsc 3.3 mis-parsing "//" inside the template
-const IG_HINT = 'https://www.instagram.com/p/…';
 
 const $q = useQuasar();
 const router = useRouter();
@@ -346,6 +347,7 @@ const emptyDraft = (): ArticleDraft => ({
   coverUrl: '',
   coverCaption: '',
   instagramUrl: '',
+  threadsUrl: '',
   authorName: '',
 });
 
@@ -365,12 +367,14 @@ const pickDraft = (a: ArticleDraft): ArticleDraft => ({
   coverUrl: a.coverUrl,
   coverCaption: a.coverCaption,
   instagramUrl: a.instagramUrl,
+  threadsUrl: a.threadsUrl,
   authorName: a.authorName,
 });
 
-// Normalized link ('' when empty, null when not an Instagram URL)
-const instagramHref = computed(() => parseInstagramUrl(form.instagramUrl));
-const instagramInvalid = computed(() => instagramHref.value === null);
+// Normalized links: href is '' when empty, null when the URL is not on that platform
+const socialLinks = computed(() =>
+  SOCIAL_LINKS.map((s) => ({ ...s, href: parseSocialUrl(form[s.key], s.hosts) })),
+);
 
 const dirty = computed(
   () =>
@@ -428,7 +432,7 @@ function prepared(): ArticlePatch {
   if (!d.excerpt.trim()) d.excerpt = makeExcerpt(d.content);
   // An emptied editor leaves markup like "<p><br></p>"; store it as no appendix
   if (isBlankHtml(d.appendix)) d.appendix = '';
-  d.instagramUrl = instagramHref.value ?? '';
+  for (const s of socialLinks.value) d[s.key] = s.href ?? '';
   const input = publishedInput.value ?? '';
   if (input !== publishedSnapshot.value) {
     const date = input ? new Date(input) : null;
@@ -440,16 +444,17 @@ function prepared(): ArticlePatch {
   return d;
 }
 
-/** Blocks saving an invalid Instagram link instead of silently dropping it */
-function instagramOk(): boolean {
-  if (!instagramInvalid.value) return true;
-  $q.notify({ type: 'warning', message: 'Instagram 連結無效' });
+/** Blocks saving an invalid social link instead of silently dropping it */
+function linksOk(): boolean {
+  const bad = socialLinks.value.find((s) => s.href === null);
+  if (!bad) return true;
+  $q.notify({ type: 'warning', message: `${bad.label} 連結無效` });
   return false;
 }
 
 async function save() {
   if (!article.value || !dirty.value || busy.value) return;
-  if (!instagramOk()) return;
+  if (!linksOk()) return;
   busy.value = 'save';
   try {
     const d = prepared();
@@ -486,7 +491,7 @@ async function publish() {
     $q.notify({ type: 'warning', message: '請輸入標題' });
     return;
   }
-  if (!instagramOk()) return;
+  if (!linksOk()) return;
   if (!(await confirm('發布文章？', '發布'))) return;
   busy.value = 'publish';
   try {
@@ -504,7 +509,7 @@ async function publish() {
 
 async function changeStatus(status: ArticleStatus, kind: Busy) {
   if (!article.value) return;
-  if (dirty.value && !instagramOk()) return;
+  if (dirty.value && !linksOk()) return;
   if (kind === 'archive' && !(await confirm('封存文章？', '封存'))) return;
   if (kind === 'unpublish' && !(await confirm('取消發布？', '取消發布'))) return;
   busy.value = kind;

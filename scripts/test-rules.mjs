@@ -12,9 +12,13 @@ import {
   getDoc,
   getDocs,
   getFirestore,
+  increment,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
+  writeBatch,
 } from 'firebase/firestore';
 import { adminSet, clearEmulators, createProfile, createUser } from './emulator.mjs';
 
@@ -65,6 +69,7 @@ const article = (status, extra = {}) => ({
   coverUrl: '',
   coverCaption: '',
   instagramUrl: '',
+  threadsUrl: '',
   authorName: 'a',
   status,
   publishedAt: null,
@@ -89,6 +94,51 @@ const contribution = (authorUid, extra = {}) => ({
   createdAt: serverTimestamp(),
   ...extra,
 });
+
+const poll = (status, extra = {}) => ({
+  year: 2026,
+  title: 'p',
+  description: '',
+  status,
+  results: 'closed',
+  closesAt: null,
+  ...extra,
+});
+
+const nominee = (extra = {}) => ({
+  name: 'n',
+  title: '',
+  bio: '',
+  photo: '',
+  photoX: 50,
+  photoY: 50,
+  photoZoom: 1,
+  order: 0,
+  ...extra,
+});
+
+const honoree = (published, extra = {}) => ({
+  year: 2025,
+  name: 'h',
+  title: '',
+  citation: '<p>x</p>',
+  articleId: '',
+  pollId: '',
+  published,
+  photo: '',
+  photoX: 50,
+  photoY: 50,
+  photoZoom: 1,
+  ...extra,
+});
+
+/** Casts a ballot the way the app does: ballot + tally +1 in one batch */
+function vote(db, pollId, uid, nomineeId, { tally = nomineeId, by = 1 } = {}) {
+  const b = writeBatch(db);
+  b.set(doc(db, `polls/${pollId}/votes/${uid}`), { nomineeId, at: serverTimestamp() });
+  if (tally) b.update(doc(db, `polls/${pollId}/tallies/${tally}`), { count: increment(by) });
+  return b.commit();
+}
 
 async function main() {
   await clearEmulators();
@@ -123,6 +173,26 @@ async function main() {
     createdAt: new Date(),
   });
 
+  const hourAgo = new Date(Date.now() - 3600 * 1000);
+  for (const [id, data] of [
+    ['open', poll('open')],
+    ['live', poll('open', { results: 'live' })],
+    ['draft', poll('draft', { results: 'live' })],
+    ['expired', poll('open', { closesAt: hourAgo })],
+    ['closed', poll('closed')],
+    ['secret', poll('closed', { results: 'hidden' })],
+  ]) {
+    await adminSet(`polls/${id}`, data);
+    for (const n of ['a', 'b']) {
+      await adminSet(`polls/${id}/nominees/${n}`, nominee());
+      await adminSet(`polls/${id}/tallies/${n}`, { count: 0 });
+    }
+  }
+  // A tally left behind without its nominee
+  await adminSet('polls/open/tallies/ghost', { count: 0 });
+  await adminSet('honorees/pub', honoree(true));
+  await adminSet('honorees/hidden', honoree(false));
+
   const anon = await as(null);
   const dev = await as(people.dev.email);
   const chief = await as(people.chief.email);
@@ -150,6 +220,9 @@ async function main() {
   );
   await expect(false, 'editor creates article with oversized appendix', () =>
     addDoc(collection(editor, 'articles'), article('draft', { appendix: 'x'.repeat(100001) })),
+  );
+  await expect(false, 'editor creates article with oversized Threads link', () =>
+    addDoc(collection(editor, 'articles'), article('draft', { threadsUrl: 'x'.repeat(501) })),
   );
   await expect(false, 'disabled editor creates article', () =>
     addDoc(collection(disabled, 'articles'), article('draft')),
@@ -250,6 +323,128 @@ async function main() {
   await expect(false, 'user deletes own accepted contribution', () =>
     deleteDoc(doc(reader, 'contributions/r2')),
   );
+
+  // ── Person of the year ───────────────────────────────────
+  await expect(true, 'anon reads published honoree', () => getDoc(doc(anon, 'honorees/pub')));
+  await expect(false, 'anon reads unpublished honoree', () => getDoc(doc(anon, 'honorees/hidden')));
+  await expect(true, 'anon lists published honorees', () =>
+    getDocs(query(collection(anon, 'honorees'), where('published', '==', true))),
+  );
+  await expect(false, 'anon lists all honorees', () => getDocs(collection(anon, 'honorees')));
+  await expect(true, 'editor reads unpublished honoree', () =>
+    getDoc(doc(editor, 'honorees/hidden')),
+  );
+  await expect(true, 'editor creates honoree', () =>
+    addDoc(collection(editor, 'honorees'), honoree(false)),
+  );
+  await expect(false, 'editor creates honoree with bad year', () =>
+    addDoc(collection(editor, 'honorees'), honoree(false, { year: 1900 })),
+  );
+  await expect(false, 'user creates honoree', () =>
+    addDoc(collection(reader, 'honorees'), honoree(true)),
+  );
+
+  // ── Polls ────────────────────────────────────────────────
+  await expect(true, 'anon reads open poll', () => getDoc(doc(anon, 'polls/open')));
+  await expect(false, 'anon reads draft poll', () => getDoc(doc(anon, 'polls/draft')));
+  await expect(true, 'editor reads draft poll', () => getDoc(doc(editor, 'polls/draft')));
+  await expect(true, 'anon lists public polls', () =>
+    getDocs(query(collection(anon, 'polls'), where('status', 'in', ['open', 'closed']))),
+  );
+  await expect(false, 'anon lists all polls', () => getDocs(collection(anon, 'polls')));
+  await expect(true, 'anon lists nominees of open poll', () =>
+    getDocs(collection(anon, 'polls/open/nominees')),
+  );
+  await expect(false, 'anon lists nominees of draft poll', () =>
+    getDocs(collection(anon, 'polls/draft/nominees')),
+  );
+  await expect(false, 'anon reads counts before close', () =>
+    getDocs(collection(anon, 'polls/open/tallies')),
+  );
+  await expect(true, 'anon reads live counts', () => getDocs(collection(anon, 'polls/live/tallies')));
+  await expect(false, 'anon reads live counts of draft poll', () =>
+    getDocs(collection(anon, 'polls/draft/tallies')),
+  );
+  await expect(true, 'anon reads counts after deadline', () =>
+    getDocs(collection(anon, 'polls/expired/tallies')),
+  );
+  await expect(true, 'anon reads counts after close', () =>
+    getDocs(collection(anon, 'polls/closed/tallies')),
+  );
+  await expect(false, 'anon reads hidden counts', () =>
+    getDocs(collection(anon, 'polls/secret/tallies')),
+  );
+  await expect(true, 'editor reads counts before close', () =>
+    getDocs(collection(editor, 'polls/open/tallies')),
+  );
+  await expect(false, 'user creates poll', () => addDoc(collection(reader, 'polls'), poll('draft')));
+  await expect(true, 'editor creates poll', () => addDoc(collection(editor, 'polls'), poll('draft')));
+  await expect(false, 'editor creates poll with bad results setting', () =>
+    addDoc(collection(editor, 'polls'), poll('draft', { results: 'sometimes' })),
+  );
+  await expect(true, 'editor adds nominee with zero tally', async () => {
+    const b = writeBatch(editor);
+    b.set(doc(editor, 'polls/open/nominees/c'), nominee({ order: 2 }));
+    b.set(doc(editor, 'polls/open/tallies/c'), { count: 0 });
+    await b.commit();
+  });
+  await expect(false, 'editor opens a tally above zero', () =>
+    setDoc(doc(editor, 'polls/open/tallies/d'), { count: 5 }),
+  );
+  await expect(false, 'user adds nominee', () =>
+    setDoc(doc(reader, 'polls/open/nominees/x'), nominee()),
+  );
+
+  // ── Voting ───────────────────────────────────────────────
+  const R = people.reader.uid;
+  const R2 = people.reader2.uid;
+  const reader3 = await as(people.target.email);
+  const R3 = people.target.uid;
+  await expect(true, 'user votes', () => vote(reader, 'open', R, 'a'));
+  await expect(false, 'user votes twice', () => vote(reader, 'open', R, 'b'));
+  await expect(false, 'user changes ballot', () =>
+    updateDoc(doc(reader, `polls/open/votes/${R}`), { nomineeId: 'b' }),
+  );
+  await expect(false, 'user deletes ballot', () => deleteDoc(doc(reader, `polls/open/votes/${R}`)));
+  await expect(false, 'user adds to tally again', () =>
+    updateDoc(doc(reader, 'polls/open/tallies/a'), { count: increment(1) }),
+  );
+  await expect(false, 'user votes for a, counts b', () =>
+    vote(reader3, 'open', R3, 'a', { tally: 'b' }),
+  );
+  await expect(false, 'user counts own vote twice', () =>
+    vote(reader3, 'open', R3, 'a', { by: 2 }),
+  );
+  await expect(false, 'user casts ballot without counting it', () =>
+    vote(reader3, 'open', R3, 'a', { tally: null }),
+  );
+  await expect(false, 'user votes as someone else', () =>
+    vote(reader3, 'open', people.promo.uid, 'a'),
+  );
+  await expect(false, 'user votes for removed nominee', () => vote(reader3, 'open', R3, 'ghost'));
+  await expect(false, 'user votes in draft poll', () => vote(reader3, 'draft', R3, 'a'));
+  await expect(false, 'user votes after deadline', () => vote(reader3, 'expired', R3, 'a'));
+  await expect(false, 'user votes in closed poll', () => vote(reader3, 'closed', R3, 'a'));
+  await expect(false, 'disabled user votes', () =>
+    vote(disabled, 'open', people.disabledEditor.uid, 'a'),
+  );
+  await expect(false, 'anon votes', () => vote(anon, 'open', 'anon', 'a'));
+  await expect(true, 'another user votes', () => vote(reader3, 'open', R3, 'b'));
+  await expect(true, 'user reads own ballot', () => getDoc(doc(reader, `polls/open/votes/${R}`)));
+  await expect(false, 'user reads another ballot', () =>
+    getDoc(doc(reader2, `polls/open/votes/${R}`)),
+  );
+  await expect(false, 'editor reads a ballot', () => getDoc(doc(editor, `polls/open/votes/${R}`)));
+  await expect(false, 'editor lists ballots', () => getDocs(collection(editor, 'polls/open/votes')));
+  await expect(false, 'editor rewrites a count', () =>
+    updateDoc(doc(editor, 'polls/open/tallies/a'), { count: 99 }),
+  );
+  await expect(true, 'counts add up', async () => {
+    const snap = await getDocs(collection(editor, 'polls/open/tallies'));
+    const counts = Object.fromEntries(snap.docs.map((d) => [d.id, d.data().count]));
+    if (counts.a !== 1 || counts.b !== 1) throw new Error(`counts ${JSON.stringify(counts)}`);
+  });
+  void R2;
 
   // ── Site ─────────────────────────────────────────────────
   await expect(true, 'anon reads about page', () => getDoc(doc(anon, 'site/about')));

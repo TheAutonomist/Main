@@ -1,0 +1,267 @@
+/* ── Person of the year: 年度人物管理 / 投票管理 ─────── */
+.poy-admin {
+  padding-bottom: 48px;
+}
+
+.poy-admin__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: var(--ta-white);
+  border: 1px solid var(--ta-line);
+}
+
+.admin-row.is-top {
+  border-left: 3px solid var(--ta-green);
+}
+
+.admin-row__year {
+  flex: none;
+  width: 72px;
+  font-family: var(--ta-display);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ta-green);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-row__photo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.admin-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-row__name {
+  font-family: var(--ta-serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.admin-row__title {
+  margin-left: 8px;
+  font-family: var(--ta-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ta-green);
+}
+
+.admin-row__text {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ta-ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-row__bar {
+  max-width: 420px;
+  margin-top: 10px;
+}
+
+.admin-row__count {
+  flex: none;
+  min-width: 88px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--ta-ink-3);
+}
+
+.admin-row__count b {
+  font-family: var(--ta-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ta-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-row__count span {
+  display: block;
+  font-size: 12px;
+}
+
+.admin-row__actions {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+/* 投票管理 */
+.poll-picker {
+  margin-bottom: 16px;
+}
+
+.poll-panel {
+  margin-bottom: 24px;
+  background: var(--ta-white);
+  border: 1px solid var(--ta-line);
+}
+
+.poll-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 24px 18px;
+}
+
+.poll-panel__year {
+  flex: none;
+  font-family: var(--ta-display);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--ta-green);
+}
+
+.poll-panel__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.poll-panel__title {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+}
+
+.poll-panel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ta-ink-3);
+}
+
+.poll-panel__total {
+  flex: none;
+  text-align: right;
+}
+
+.poll-panel__total-num {
+  font-family: var(--ta-display);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--ta-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.poll-panel__total-label {
+  margin-left: 4px;
+  font-size: 13px;
+  color: var(--ta-ink-3);
+}
+
+.poll-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--ta-line);
+  border-bottom: 1px solid var(--ta-line);
+  background: var(--ta-green-mist);
+}
+
+.poll-panel__desc {
+  margin: 0;
+  padding: 18px 24px 0;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ta-ink-2);
+  white-space: pre-line;
+}
+
+.poll-panel__section {
+  display: flex;
+  align-items: center;
+  padding: 20px 24px 12px;
+}
+
+.poll-panel__section-title {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.poll-panel__section-title span {
+  margin-left: 6px;
+  font-family: var(--ta-display);
+  font-weight: 400;
+  color: var(--ta-ink-3);
+}
+
+.poll-panel .poy-admin__list {
+  padding: 0 24px 24px;
+}
+
+.poll-panel .empty-state {
+  padding: 40px 16px 48px;
+}
+
+.poll-panel .admin-row {
+  background: var(--ta-paper);
+}
+
+@media (max-width: 599px) {
+  .admin-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .admin-row__year {
+    width: auto;
+    font-size: 22px;
+  }
+
+  .admin-row__photo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .admin-row__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .poll-panel__head {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 18px 16px 14px;
+  }
+
+  .poll-panel__year {
+    font-size: 36px;
+  }
+
+  .poll-panel__actions,
+  .poll-panel__section {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .poll-panel__desc {
+    padding: 14px 16px 0;
+  }
+
+  .poll-panel .poy-admin__list {
+    padding: 0 12px 12px;
+  }
+}

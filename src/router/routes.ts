@@ -21,6 +21,17 @@ const routes: RouteRecordRaw[] = [
       },
       { path: 'about', name: 'about', component: () => import('@/pages/AboutPage.vue') },
       {
+        path: 'person-of-the-year/vote',
+        name: 'vote',
+        component: () => import('@/pages/VotePage.vue'),
+      },
+      {
+        path: 'person-of-the-year/:year(\\d{4})?',
+        name: 'person-of-the-year',
+        component: () => import('@/pages/PersonOfYearPage.vue'),
+        props: true,
+      },
+      {
         path: 'articles/:id',
         name: 'article',
         component: () => import('@/pages/ArticlePage.vue'),
@@ -43,6 +54,18 @@ const routes: RouteRecordRaw[] = [
         path: 'team',
         name: 'team',
         component: () => import('@/pages/EditorsPage.vue'),
+        meta: { access: 'staff' },
+      },
+      {
+        path: 'honorees',
+        name: 'honorees',
+        component: () => import('@/pages/HonoreesPage.vue'),
+        meta: { access: 'staff' },
+      },
+      {
+        path: 'polls',
+        name: 'polls',
+        component: () => import('@/pages/PollsPage.vue'),
         meta: { access: 'staff' },
       },
       {
