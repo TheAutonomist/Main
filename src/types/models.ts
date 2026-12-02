@@ -23,9 +23,13 @@ export interface Article {
   subtitle: string;
   category: CategoryKey;
   content: string;
+  /** Optional section shown below the body (charts, sources…); the only place images belong */
+  appendix: string;
   excerpt: string;
   coverUrl: string;
   coverCaption: string;
+  /** Link to the article's Instagram post ('' when none) */
+  instagramUrl: string;
   authorName: string;
   status: ArticleStatus;
   publishedAt: Timestamp | null;
@@ -38,7 +42,16 @@ export interface Article {
 
 export type ArticleDraft = Pick<
   Article,
-  'title' | 'subtitle' | 'category' | 'content' | 'excerpt' | 'coverUrl' | 'coverCaption' | 'authorName'
+  | 'title'
+  | 'subtitle'
+  | 'category'
+  | 'content'
+  | 'appendix'
+  | 'excerpt'
+  | 'coverUrl'
+  | 'coverCaption'
+  | 'instagramUrl'
+  | 'authorName'
 >;
 
 export type LogAction =

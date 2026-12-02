@@ -41,13 +41,22 @@ export function makeExcerpt(html: string, max = 120): string {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 }
 
+/** True when the HTML has no visible text and no image (e.g. an emptied editor's "<p><br></p>") */
+export function isBlankHtml(html: string): boolean {
+  if (!html) return true;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return !doc.body.textContent?.trim() && !doc.body.querySelector('img');
+}
+
+const PASTE_TAGS = [
+  'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'a', 'ul', 'ol', 'li', 'h2', 'h3', 'blockquote',
+];
+const PASTE_IMAGE_TAGS = ['img', 'figure', 'figcaption'];
+
 /** Strip external formatting on paste (Word, Google Docs, etc.), keeping only basic structure */
-export function cleanPastedHtml(html: string): string {
+export function cleanPastedHtml(html: string, images = true): string {
   return DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: [
-      'p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'a', 'ul', 'ol', 'li',
-      'h2', 'h3', 'blockquote', 'img', 'figure', 'figcaption',
-    ],
-    ALLOWED_ATTR: ['href', 'src', 'alt'],
+    ALLOWED_TAGS: images ? [...PASTE_TAGS, ...PASTE_IMAGE_TAGS] : PASTE_TAGS,
+    ALLOWED_ATTR: images ? ['href', 'src', 'alt'] : ['href'],
   });
 }

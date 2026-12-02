@@ -13,7 +13,7 @@
       :min-height="minHeight"
       @paste="onPaste"
     />
-    <PhotoPicker v-model="pickerOpen" @select="insertImage" />
+    <PhotoPicker v-if="images" v-model="pickerOpen" @select="insertImage" />
   </div>
 </template>
 
@@ -23,10 +23,10 @@ import { useQuasar, type QEditor } from 'quasar';
 import PhotoPicker from '@/components/PhotoPicker.vue';
 import { cleanPastedHtml, escapeHtml, textToHtml } from '@/utils/html';
 
-withDefaults(defineProps<{ placeholder?: string; minHeight?: string }>(), {
-  placeholder: '',
-  minHeight: '50vh',
-});
+const props = withDefaults(
+  defineProps<{ placeholder?: string; minHeight?: string; images?: boolean }>(),
+  { placeholder: '', minHeight: '50vh', images: true },
+);
 const model = defineModel<string>({ required: true });
 
 const $q = useQuasar();
@@ -40,25 +40,26 @@ const heading = computed(() => ({
   options: ['p', 'h2', 'h3'],
 }));
 
-const toolbar = computed(() =>
-  $q.screen.lt.md
+const toolbar = computed(() => {
+  const insert = props.images ? ['link', 'image'] : ['link'];
+  return $q.screen.lt.md
     ? [
         [heading.value],
         ['bold', 'italic', 'underline'],
         ['quote', 'unordered', 'ordered'],
-        ['link', 'image'],
+        insert,
         ['undo', 'redo'],
       ]
     : [
         [heading.value],
         ['bold', 'italic', 'underline', 'strike'],
         ['quote', 'unordered', 'ordered', 'hr'],
-        ['link', 'image'],
+        insert,
         ['removeFormat'],
         ['undo', 'redo'],
         ['viewsource', 'fullscreen'],
-      ],
-);
+      ];
+});
 
 const definitions = {
   image: {
@@ -85,6 +86,9 @@ function onPaste(e: ClipboardEvent) {
   const text = data.getData('text/plain');
   if (!html && !text) return;
   e.preventDefault();
-  editorRef.value?.runCmd('insertHTML', html ? cleanPastedHtml(html) : textToHtml(text));
+  editorRef.value?.runCmd(
+    'insertHTML',
+    html ? cleanPastedHtml(html, props.images) : textToHtml(text),
+  );
 }
 </script>

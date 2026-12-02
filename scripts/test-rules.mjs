@@ -60,9 +60,11 @@ const article = (status, extra = {}) => ({
   subtitle: '',
   category: 'commentary',
   content: '<p>x</p>',
+  appendix: '',
   excerpt: '',
   coverUrl: '',
   coverCaption: '',
+  instagramUrl: '',
   authorName: 'a',
   status,
   publishedAt: null,
@@ -145,6 +147,9 @@ async function main() {
   );
   await expect(false, 'editor creates article with bad category', () =>
     addDoc(collection(editor, 'articles'), article('draft', { category: 'spam' })),
+  );
+  await expect(false, 'editor creates article with oversized appendix', () =>
+    addDoc(collection(editor, 'articles'), article('draft', { appendix: 'x'.repeat(100001) })),
   );
   await expect(false, 'disabled editor creates article', () =>
     addDoc(collection(disabled, 'articles'), article('draft')),

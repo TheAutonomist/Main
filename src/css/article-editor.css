@@ -96,6 +96,14 @@
   background: var(--ta-white);
 }
 
+/* Appendix editor below the body */
+.ae-appendix {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 40px;
+}
+
 .ae-panel__label {
   display: flex;
   align-items: center;
@@ -116,7 +124,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: var(--ta-cover-ratio);
   padding: 0;
   border: 1px dashed var(--ta-line-strong);
   background: var(--ta-green-mist);

@@ -66,7 +66,9 @@ service cloud.firestore {
       return d.title is string && d.title.size() <= 200
         && d.content is string && d.content.size() <= 900000
         && d.category in categories()
-        && d.status in ['draft', 'published', 'archived'];
+        && d.status in ['draft', 'published', 'archived']
+        && (!('instagramUrl' in d) || (d.instagramUrl is string && d.instagramUrl.size() <= 500))
+        && (!('appendix' in d) || (d.appendix is string && d.appendix.size() <= 100000));
     }
 
     match /articles/{id} {

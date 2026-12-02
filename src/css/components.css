@@ -9,7 +9,7 @@
 .a-card__media {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: var(--ta-cover-ratio);
   width: 100%;
   height: auto;
   margin-bottom: 6px;
@@ -67,99 +67,73 @@
   transform: scale(1.03);
 }
 
-/* ── Headline (brand arc composition) ──────────────────────── */
+/* ── Headline: the newest article as a two-page spread ─────────── */
+/* The cover is an Instagram post that already carries the headline, so it leads at
+   full size and the text beside it stays in the same quiet voice as the cards. */
 .lead {
-  --lead-h: clamp(380px, 42vw, 500px);
-  --arc-x: 58%;
-  position: relative;
-  display: block;
-  overflow: hidden;
-  height: var(--lead-h);
-  background: var(--ta-white);
+  --lead-gap: clamp(28px, 5vw, 72px);
+  --lead-cover-w: clamp(240px, 30vw, 380px);
+  display: grid;
+  grid-template-columns: var(--lead-cover-w) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--lead-gap);
+  color: var(--ta-ink);
 }
 
 .lead__media {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 52%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--ta-white);
+  overflow: hidden;
+  aspect-ratio: var(--ta-cover-ratio);
+  background: var(--ta-green-mist);
+}
+
+/* Hairline edge so light Instagram cards don't dissolve into the paper */
+.lead__media,
+.a-card__media {
+  outline: 1px solid rgba(27, 36, 32, 0.08);
+  outline-offset: -1px;
 }
 
 .lead__media img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
 }
 
-.lead__fallback {
-  margin-left: 30%;
-  font-family: var(--ta-serif);
-  font-size: clamp(40px, 6vw, 72px);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--ta-green);
-  writing-mode: vertical-rl;
-}
-
-.lead__arc {
-  position: absolute;
-  top: 50%;
-  right: calc(100% - var(--arc-x));
-  height: 280%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--ta-green);
-  transform: translateY(-50%);
+.lead__placeholder {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at -40% 50%, var(--ta-green) 0 78%, var(--ta-white) 78.2%);
 }
 
 .lead__body {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: calc(var(--arc-x) - 8%);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 18px;
-  padding: 40px clamp(24px, 4vw, 56px);
-  color: var(--ta-cream);
-}
-
-.lead__kicker {
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  opacity: 0.85;
+  gap: 16px;
+  max-width: 34em;
+  padding-bottom: 4px;
 }
 
 .lead__title {
   margin: 0;
   font-family: var(--ta-serif);
-  font-size: clamp(28px, 3.4vw, 44px);
+  font-size: clamp(24px, 2.6vw, 34px);
   font-weight: 700;
-  line-height: 1.38;
+  line-height: 1.5;
   letter-spacing: 0.03em;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  text-wrap: pretty;
+  transition: color 0.15s;
 }
 
 .lead__excerpt {
   margin: 0;
-  max-width: 34em;
   font-family: var(--ta-serif);
-  font-size: 16px;
-  line-height: 1.85;
-  opacity: 0.88;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--ta-ink-2);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -167,57 +141,49 @@
 .lead__meta {
   display: flex;
   gap: 16px;
+  margin-top: 4px;
   font-size: 13px;
-  letter-spacing: 0.08em;
-  opacity: 0.75;
+  letter-spacing: 0.06em;
+  color: var(--ta-ink-3);
 }
 
-.lead__body:hover .lead__title {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+.lead:hover .lead__title {
+  color: var(--ta-green);
 }
 
-@media (max-width: 767px) {
+.lead:hover .lead__media img {
+  transform: scale(1.02);
+}
+
+.lead:focus-visible {
+  outline: 2px solid var(--ta-green);
+  outline-offset: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lead__media img {
+    transition: none;
+  }
+
+  .lead:hover .lead__media img {
+    transform: none;
+  }
+}
+
+/* Phones: cover stacked above the text, inside the page margins like the cards */
+@media (max-width: 599px) {
   .lead {
-    height: auto;
-    background: var(--ta-green);
-  }
-
-  .lead__media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    background: var(--ta-green-mist);
-  }
-
-  .lead__fallback {
-    margin: 0;
-    writing-mode: horizontal-tb;
-    font-size: 40px;
-  }
-
-  /* Mobile: arc becomes a dome along the top edge of the text area */
-  .lead__arc {
-    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   .lead__body {
-    position: relative;
-    width: 100%;
-    margin-top: -28px;
-    padding: 36px 20px 28px;
     gap: 12px;
-    background: var(--ta-green);
-    border-radius: 50% 50% 0 0 / 28px 28px 0 0;
-  }
-
-  .lead__title {
-    font-size: 26px;
   }
 
   .lead__excerpt {
-    font-size: 15px;
+    font-size: 16px;
+    -webkit-line-clamp: 3;
   }
 }
 

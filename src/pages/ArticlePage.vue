@@ -4,7 +4,6 @@
       <q-skeleton type="text" width="80px" />
       <q-skeleton type="text" height="56px" />
       <q-skeleton type="text" width="40%" />
-      <q-skeleton class="article-cover__skeleton" square />
     </div>
 
     <div v-else-if="!article" class="ta-container">
@@ -37,6 +36,19 @@
           </span>
           <time v-if="article.publishedAt">{{ formatDate(article.publishedAt) }}</time>
           <q-space />
+          <q-btn
+            v-if="instagramHref"
+            flat
+            round
+            dense
+            :icon="INSTAGRAM_ICON"
+            aria-label="Instagram"
+            :href="instagramHref"
+            target="_blank"
+            rel="noopener"
+          >
+            <q-tooltip>Instagram</q-tooltip>
+          </q-btn>
           <q-btn flat round dense icon="o_share" aria-label="分享" @click="share">
             <q-tooltip>分享</q-tooltip>
           </q-btn>
@@ -54,12 +66,12 @@
         </div>
       </header>
 
-      <figure v-if="article.coverUrl" class="article-cover">
-        <img :src="article.coverUrl" :alt="article.coverCaption || article.title" />
-        <figcaption v-if="article.coverCaption">{{ article.coverCaption }}</figcaption>
-      </figure>
-
       <div class="article-body ta-read" v-html="html" />
+
+      <section v-if="appendixHtml" class="article-appendix ta-read">
+        <h2 class="article-appendix__title">附錄</h2>
+        <div class="article-body" v-html="appendixHtml" />
+      </section>
 
       <section v-if="related.length" class="ta-container article-related">
         <router-link
@@ -83,11 +95,12 @@ import { copyToClipboard, useMeta, useQuasar } from 'quasar';
 import ArticleCard from '@/components/ArticleCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import StatusChip from '@/components/StatusChip.vue';
-import { CATEGORY_LABEL } from '@/constants';
+import { CATEGORY_LABEL, INSTAGRAM_ICON } from '@/constants';
 import { getArticle, listPublished } from '@/services/articles';
 import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/utils/format';
-import { sanitize } from '@/utils/html';
+import { isBlankHtml, sanitize } from '@/utils/html';
+import { parseInstagramUrl } from '@/utils/url';
 import type { Article } from '@/types/models';
 
 const props = defineProps<{ id: string }>();
@@ -100,6 +113,12 @@ const related = ref<Article[]>([]);
 const loading = ref(true);
 
 const html = computed(() => sanitize(article.value?.content ?? ''));
+const appendixHtml = computed(() => {
+  const a = sanitize(article.value?.appendix ?? '');
+  return isBlankHtml(a) ? '' : a;
+});
+// Re-validated on read so a stored non-Instagram URL never becomes a link
+const instagramHref = computed(() => parseInstagramUrl(article.value?.instagramUrl));
 
 useMeta(() => ({
   title: article.value?.title ?? '',

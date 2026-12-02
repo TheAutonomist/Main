@@ -7,8 +7,11 @@
   margin: 32px 0 48px;
 }
 
+/* Stands in for the cover column of the headline */
 .home__lead-skeleton {
-  height: clamp(380px, 42vw, 500px);
+  width: clamp(240px, 30vw, 380px);
+  height: auto;
+  aspect-ratio: var(--ta-cover-ratio);
   margin: 32px 0 48px;
 }
 
@@ -61,12 +64,12 @@
 
 @media (max-width: 599px) {
   .home__lead {
-    margin: 0 calc(var(--ta-gutter) * -1) 36px;
+    margin: 20px 0 40px;
   }
 
   .home__lead-skeleton {
-    height: 420px;
-    margin: 0 calc(var(--ta-gutter) * -1) 36px;
+    width: auto;
+    margin: 20px 0 40px;
   }
 
   .home__cat-head {

@@ -15,7 +15,7 @@
   --ta-white: #ffffff;
   --ta-ink: #1b2420;
   --ta-ink-2: #46524c;
-  --ta-ink-3: #7b857f;
+  --ta-ink-3: #68726c; /* 4.8:1 on paper; small meta text needs 4.5:1 */
   --ta-line: #e4e7e2;
   --ta-line-strong: #c8cfc9;
   --ta-danger: #a23b2f;
@@ -28,6 +28,8 @@
   --ta-max: 1200px;
   --ta-read: 680px;
   --ta-gutter: clamp(16px, 4vw, 40px);
+  /* Article cover photos are Instagram portrait posts (1080×1350) */
+  --ta-cover-ratio: 4 / 5;
   --ta-radius: 2px;
   --ta-header-h: 60px;
   --ta-selbar-h: 46px;
