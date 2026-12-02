@@ -1,0 +1,40 @@
+{
+  "name": "autonomist",
+  "version": "0.1.0",
+  "description": "自治學人 The Autonomist",
+  "productName": "自治學人 The Autonomist",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "quasar dev",
+    "dev:emu": "QCLI_EMULATOR=true quasar dev",
+    "build": "quasar build",
+    "typecheck": "vue-tsc --noEmit",
+    "emulators": "firebase emulators:start --only auth,firestore",
+    "seed": "node scripts/seed.mjs",
+    "test:rules": "firebase emulators:exec --only auth,firestore \"node scripts/test-rules.mjs\"",
+    "deploy": "quasar build && firebase deploy --only hosting,firestore",
+    "deploy:rules": "firebase deploy --only firestore",
+    "postinstall": "quasar prepare --silent"
+  },
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "dompurify": "^3.5.0",
+    "firebase": "^13.4.0",
+    "pinia": "^4.0.2",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.22",
+    "vue-router": "^5.0.6"
+  },
+  "devDependencies": {
+    "@quasar/app-vite": "^3.10.4",
+    "@types/node": "^22.19.11",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.8",
+    "typescript": "^6.0.0",
+    "vue-tsc": "^3.3.3"
+  },
+  "engines": {
+    "node": ">= 26 || ^24 || ^22.12"
+  }
+}

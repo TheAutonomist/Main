@@ -1,0 +1,157 @@
+/* ── Editors (team) management ─────────────────── */
+.team {
+  padding-bottom: 48px;
+}
+
+.team__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.team-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--ta-white);
+  border: 1px solid var(--ta-line);
+}
+
+.team-row__photo {
+  flex: none;
+  width: 80px;
+  height: 80px;
+}
+
+.team-row__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.team-row__name {
+  font-family: var(--ta-serif);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.team-row__title {
+  margin-left: 8px;
+  font-family: var(--ta-sans);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ta-green);
+}
+
+.team-row__bio {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ta-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.team-row__actions {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+.team-form {
+  width: 520px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.team-form__head {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px 8px;
+}
+
+.team-form__heading {
+  font-family: var(--ta-serif);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.team-form__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 8px 20px 16px;
+  overflow-y: auto;
+}
+
+.team-form__photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.team-form__adjust {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 168px;
+}
+
+.team-form__preview {
+  width: 144px;
+  height: 144px;
+  color: var(--ta-green);
+}
+
+.team-form__zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  color: var(--ta-ink-3);
+}
+
+.team-form__hint {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--ta-ink-3);
+}
+
+.team-form__photo-btns {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.team-form__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--ta-line);
+  margin-top: auto;
+}
+
+@media (max-width: 599px) {
+  .team-row {
+    flex-wrap: wrap;
+  }
+
+  .team-row__photo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .team-row__actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

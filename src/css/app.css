@@ -1,0 +1,193 @@
+/* ─────────────────────────────────────────────
+   The Autonomist — design foundations
+   Brand colors taken from brand/banner.png and brand/square.jpg
+   ───────────────────────────────────────────── */
+
+:root {
+  --ta-green: #3c6351;
+  --ta-green-deep: #2a4a3c;
+  --ta-green-ink: #1d3329;
+  --ta-green-tint: #e6eee9;
+  --ta-green-mist: #f2f6f3;
+  --ta-cream: #f5f5f2;
+
+  --ta-paper: #fbfaf7;
+  --ta-white: #ffffff;
+  --ta-ink: #1b2420;
+  --ta-ink-2: #46524c;
+  --ta-ink-3: #7b857f;
+  --ta-line: #e4e7e2;
+  --ta-line-strong: #c8cfc9;
+  --ta-danger: #a23b2f;
+  --ta-warn: #9a6b12;
+
+  --ta-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+  --ta-display: 'Noto Serif Display', 'Noto Serif TC', 'Times New Roman', serif;
+  --ta-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+
+  --ta-max: 1200px;
+  --ta-read: 680px;
+  --ta-gutter: clamp(16px, 4vw, 40px);
+  --ta-radius: 2px;
+  --ta-header-h: 60px;
+  --ta-selbar-h: 46px;
+  --ta-sticky-top: calc(var(--ta-header-h) + var(--ta-selbar-h) + 1px);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ta-paper);
+  color: var(--ta-ink);
+  font-family: var(--ta-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background: var(--ta-green-tint);
+  color: var(--ta-green-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ta-green);
+  outline-offset: 2px;
+}
+
+/* ── Layout ───────────────────────────────────── */
+.ta-container {
+  width: 100%;
+  max-width: var(--ta-max);
+  margin: 0 auto;
+  padding-left: var(--ta-gutter);
+  padding-right: var(--ta-gutter);
+}
+
+.ta-read {
+  width: 100%;
+  max-width: calc(var(--ta-read) + var(--ta-gutter) * 2);
+  margin: 0 auto;
+  padding-left: var(--ta-gutter);
+  padding-right: var(--ta-gutter);
+}
+
+.ta-kicker {
+  display: inline-block;
+  font-family: var(--ta-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ta-green);
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 0 20px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--ta-ink);
+}
+
+/* ── Quasar overrides: square, understated ─────────────────── */
+.q-btn {
+  letter-spacing: 0.04em;
+}
+
+.q-btn:not(.q-btn--round) {
+  border-radius: var(--ta-radius);
+}
+
+.q-field--outlined .q-field__control {
+  border-radius: var(--ta-radius);
+}
+
+.q-field--outlined .q-field__control::before {
+  border-color: var(--ta-line-strong);
+}
+
+.q-field--outlined.q-field--highlighted .q-field__control::after {
+  border-width: 1px;
+}
+
+.q-card,
+.q-menu,
+.q-dialog__inner > div {
+  border-radius: var(--ta-radius);
+}
+
+.q-dialog .q-card__section--vert {
+  font-family: var(--ta-sans);
+}
+
+.q-dialog .text-h6 {
+  font-family: var(--ta-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.q-tab__label {
+  font-size: 15px;
+}
+
+.q-notification {
+  border-radius: var(--ta-radius);
+  font-family: var(--ta-sans);
+}
+
+/* ── Avatar ───────────────────────────────────── */
+.ta-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ta-cream);
+  color: var(--ta-green);
+  font-family: var(--ta-serif);
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.ta-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ta-avatar--lg {
+  width: 44px;
+  height: 44px;
+  font-size: 19px;
+}
+
+.ta-avatar--dark {
+  background: var(--ta-green);
+  color: var(--ta-cream);
+}

@@ -1,0 +1,133 @@
+rules_version = '2';
+
+// role: developer > chief > editor > user
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function myDoc() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function me() {
+      return get(myDoc()).data;
+    }
+    function active() {
+      return signedIn() && exists(myDoc()) && me().disabled != true;
+    }
+    function isStaff() {
+      return active() && me().role in ['developer', 'chief', 'editor'];
+    }
+    function isAccountAdmin() {
+      return active() && me().role in ['developer', 'chief'];
+    }
+    function isDeveloper() {
+      return active() && me().role == 'developer';
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    function categories() {
+      return ['analysis', 'observation', 'commentary', 'letters'];
+    }
+
+    // ── account ──────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAccountAdmin();
+
+      // first login
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.disabled == false
+        && request.resource.data.keys().hasOnly(
+          ['email', 'displayName', 'photoURL', 'role', 'disabled', 'createdAt', 'lastLoginAt']);
+
+      // user
+      allow update: if signedIn() && request.auth.uid == uid
+        && changed().hasOnly(['displayName', 'photoURL', 'lastLoginAt']);
+
+      // account management
+      allow update: if isAccountAdmin()
+        && request.auth.uid != uid
+        && resource.data.role != 'developer'
+        && request.resource.data.role in ['developer', 'chief', 'editor', 'user']
+        && (request.resource.data.role != 'developer' || isDeveloper())
+        && changed().hasOnly(['role', 'disabled', 'updatedAt', 'updatedBy']);
+
+      allow delete: if isAccountAdmin()
+        && request.auth.uid != uid
+        && resource.data.role != 'developer';
+    }
+
+    // ── article ──────────────────────────────────────────────
+    function validArticle(d) {
+      return d.title is string && d.title.size() <= 200
+        && d.content is string && d.content.size() <= 900000
+        && d.category in categories()
+        && d.status in ['draft', 'published', 'archived'];
+    }
+
+    match /articles/{id} {
+      allow read: if resource.data.status == 'published' || isStaff();
+      allow create, update: if isStaff() && validArticle(request.resource.data);
+      allow delete: if isStaff();
+
+      match /logs/{logId} {
+        allow read: if isStaff();
+        allow create: if isStaff() && request.resource.data.byUid == request.auth.uid;
+        allow delete: if isStaff();
+      }
+    }
+
+    // ── contributions ──────────────────────────────────────────────
+    match /contributions/{id} {
+      allow read: if isStaff()
+        || (signedIn() && resource.data.authorUid == request.auth.uid);
+
+      allow create: if active()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.category in categories()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.content is string
+        && request.resource.data.content.size() > 0 && request.resource.data.content.size() <= 50000
+        && request.resource.data.keys().hasOnly(
+          ['title', 'category', 'content', 'penName', 'contact', 'links',
+           'authorUid', 'authorEmail', 'status', 'createdAt']);
+
+      allow update: if isStaff();
+
+      // delete: staff can delete any contribution; user can delete their own contribution only if it is still pending
+      allow delete: if isStaff()
+        || (signedIn() && resource.data.authorUid == request.auth.uid
+            && resource.data.status == 'pending');
+    }
+
+    // ── editors (about page) ──────────────────────────────
+    function validEditor(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.title is string && d.title.size() <= 60
+        && d.bio is string && d.bio.size() <= 2000
+        && d.photo is string && d.photo.size() <= 400000
+        && (!('photoX' in d) || (d.photoX is number && d.photoX >= 0 && d.photoX <= 100))
+        && (!('photoY' in d) || (d.photoY is number && d.photoY >= 0 && d.photoY <= 100))
+        && (!('photoZoom' in d) || (d.photoZoom is number && d.photoZoom >= 1 && d.photoZoom <= 3))
+        && d.order is int;
+    }
+
+    match /editors/{id} {
+      allow read: if true;
+      allow create, update: if isStaff() && validEditor(request.resource.data);
+      allow delete: if isStaff();
+    }
+
+    // ── site settings ──────────────────────────────
+    match /site/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "recommendations": ["editorconfig.editorconfig", "vue.volar", "toba.vsfire"],
+  "unwantedRecommendations": ["octref.vetur"]
+}

@@ -1,0 +1,237 @@
+/* ── Article page ─────────────────────────────────── */
+.article-page {
+  padding-bottom: 72px;
+}
+
+.article-preview {
+  background: #fbf5e8;
+  border-bottom: 1px solid #efe2c4;
+  color: var(--ta-warn);
+}
+
+.article-preview__inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.article-head {
+  max-width: calc(860px + var(--ta-gutter) * 2);
+  padding-top: clamp(32px, 6vw, 64px);
+  padding-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.article-head__title {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: clamp(28px, 4.2vw, 46px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--ta-ink);
+}
+
+.article-head__sub {
+  margin: 0;
+  font-family: var(--ta-serif);
+  font-size: clamp(17px, 2vw, 21px);
+  line-height: 1.7;
+  color: var(--ta-ink-2);
+}
+
+.article-head__meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  margin-top: 4px;
+  border-top: 1px solid var(--ta-line);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ta-ink-3);
+}
+
+.article-head__author {
+  color: var(--ta-ink);
+  font-weight: 500;
+}
+
+.article-head__manage {
+  padding: 0 10px;
+}
+
+.article-cover {
+  max-width: 1040px;
+  margin: 8px auto 48px;
+  padding: 0 var(--ta-gutter);
+}
+
+.article-cover img {
+  display: block;
+  width: 100%;
+  max-height: 72vh;
+  object-fit: cover;
+}
+
+.article-cover figcaption {
+  padding-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ta-ink-3);
+}
+
+.article-cover__skeleton {
+  height: 360px;
+  margin-top: 16px;
+}
+
+/* Body text (shared by article page, editor and about page) */
+.article-body {
+  font-family: var(--ta-serif);
+  font-size: 18px;
+  line-height: 2;
+  letter-spacing: 0.03em;
+  color: var(--ta-ink);
+  word-break: break-word;
+}
+
+.article-body > :first-child {
+  margin-top: 0;
+}
+
+.article-body p {
+  margin: 0 0 1.3em;
+}
+
+.article-body h2 {
+  margin: 2.2em 0 0.8em;
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.article-body h3 {
+  margin: 1.8em 0 0.6em;
+  font-size: 1.15em;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ta-green);
+}
+
+.article-body a {
+  color: var(--ta-green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.article-body blockquote {
+  margin: 1.8em 0;
+  padding: 0.2em 0 0.2em 1.2em;
+  border-left: 3px solid var(--ta-green);
+  color: var(--ta-ink-2);
+}
+
+.article-body ul,
+.article-body ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.6em;
+}
+
+.article-body li + li {
+  margin-top: 0.3em;
+}
+
+.article-body hr {
+  width: 48px;
+  margin: 2.6em auto;
+  border: 0;
+  border-top: 1px solid var(--ta-line-strong);
+}
+
+.article-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.article-body figure {
+  margin: 2em 0;
+}
+
+.article-body figcaption {
+  padding-top: 8px;
+  font-family: var(--ta-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ta-ink-3);
+}
+
+.article-related {
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ta-ink);
+}
+
+.article-related__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  font-family: var(--ta-serif);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ta-ink);
+}
+
+.article-related__title:hover {
+  color: var(--ta-green);
+}
+
+.article-related__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px;
+}
+
+@media (max-width: 1023px) {
+  .article-related__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .article-related__grid > :nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .article-body {
+    font-size: 17px;
+    line-height: 1.95;
+  }
+
+  .article-cover {
+    padding: 0;
+    margin-bottom: 32px;
+  }
+
+  .article-cover figcaption {
+    padding-left: var(--ta-gutter);
+    padding-right: var(--ta-gutter);
+  }
+
+  .article-related__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .article-related__grid > :nth-child(3) {
+    display: flex;
+  }
+}

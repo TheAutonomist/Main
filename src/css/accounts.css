@@ -1,0 +1,83 @@
+/* ── Account management ───────────────────────────────── */
+.accounts {
+  padding-bottom: 24px;
+}
+
+.acct-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.acct-user__id {
+  flex: 1;
+  min-width: 0;
+}
+
+.acct-user__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.acct-user__me {
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: var(--ta-radius);
+  background: var(--ta-green-tint);
+  color: var(--ta-green);
+}
+
+.acct-user__email {
+  font-size: 12px;
+  color: var(--ta-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-role {
+  width: 128px;
+}
+
+.acct-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ta-ink-3);
+}
+
+.acct-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  background: var(--ta-white);
+  border: 1px solid var(--ta-line);
+}
+
+.acct-card.is-disabled {
+  opacity: 0.6;
+}
+
+.acct-card__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.acct-card__meta {
+  font-size: 12px;
+  color: var(--ta-ink-3);
+}
+
+.ta-table tbody tr:has(.q-toggle__inner--falsy) td:first-child {
+  opacity: 0.55;
+}
+
+.accounts .ta-table tbody tr {
+  cursor: default;
+}

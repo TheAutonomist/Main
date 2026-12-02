@@ -1,0 +1,278 @@
+/* ── Article management (/articles/:id/editor) ──────────── */
+.ae .rich__editor .q-editor__toolbar {
+  top: calc(var(--ta-sticky-top) + 56px);
+}
+
+.ae {
+  padding-bottom: 72px;
+}
+
+.ae__loading {
+  display: flex;
+  justify-content: center;
+  padding: 120px 0;
+}
+
+.ae-bar {
+  position: sticky;
+  top: var(--ta-sticky-top);
+  z-index: 10;
+  background: rgba(251, 250, 247, 0.94);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--ta-line);
+}
+
+.ae-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+}
+
+.ae-bar__save {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ta-ink-3);
+}
+
+.ae-bar__save.is-dirty {
+  color: var(--ta-warn);
+}
+
+.ae-bar__btn {
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.ae-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 40px;
+  padding-top: 32px;
+}
+
+.ae-main {
+  min-width: 0;
+}
+
+.ae-title .q-field__native,
+.ae-title textarea {
+  font-family: var(--ta-serif);
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 700;
+  line-height: 1.4 !important;
+  letter-spacing: 0.03em;
+  color: var(--ta-ink);
+}
+
+.ae-subtitle {
+  margin-bottom: 20px;
+}
+
+.ae-subtitle .q-field__native,
+.ae-subtitle textarea {
+  font-family: var(--ta-serif);
+  font-size: 18px;
+  line-height: 1.7 !important;
+  color: var(--ta-ink-2);
+}
+
+.ae-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--ta-sticky-top) + 72px);
+  background: var(--ta-line);
+  border: 1px solid var(--ta-line);
+}
+
+.ae-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background: var(--ta-white);
+}
+
+.ae-panel__label {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: var(--ta-ink-3);
+}
+
+.ae-panel .seg__item {
+  flex: 1 1 calc(50% - 6px);
+  justify-content: center;
+}
+
+.ae-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  border: 1px dashed var(--ta-line-strong);
+  background: var(--ta-green-mist);
+  color: var(--ta-green);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.ae-cover:hover {
+  border-color: var(--ta-green);
+}
+
+.ae-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ae-info {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.ae-info dt {
+  color: var(--ta-ink-3);
+}
+
+.ae-info dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.ae-info dd a {
+  color: var(--ta-green);
+}
+
+.ae-info__url {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ae-info__url span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12px;
+}
+
+.ae-log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ae-log li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  padding: 0 0 12px 16px;
+  font-size: 13px;
+}
+
+.ae-log li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ta-green);
+}
+
+.ae-log li::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 16px;
+  bottom: 0;
+  width: 1px;
+  background: var(--ta-line);
+}
+
+.ae-log li:last-child::after {
+  display: none;
+}
+
+.ae-log__action {
+  font-weight: 500;
+}
+
+.ae-log__by {
+  color: var(--ta-ink-2);
+}
+
+.ae-log time {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--ta-ink-3);
+}
+
+.ae-muted {
+  color: var(--ta-ink-3);
+}
+
+.ae-panel--actions {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 8px 10px;
+}
+
+@media (max-width: 1023px) {
+  .ae-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .ae-side {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ae-panel--actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 599px) {
+  .ae-bar__inner {
+    gap: 4px;
+    height: 52px;
+  }
+
+  .ae-bar__save {
+    display: none;
+  }
+
+  .ae-grid {
+    padding-top: 20px;
+  }
+
+  .ae-side {
+    grid-template-columns: 1fr;
+  }
+
+  .rich__content.q-editor__content {
+    padding: 16px;
+  }
+}
