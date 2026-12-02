@@ -95,6 +95,7 @@ import { copyToClipboard, useMeta, useQuasar } from 'quasar';
 import ArticleCard from '@/components/ArticleCard.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import StatusChip from '@/components/StatusChip.vue';
+import { SITE_URL } from '@/config/site';
 import { CATEGORY_LABEL, INSTAGRAM_ICON } from '@/constants';
 import { getArticle, listPublished } from '@/services/articles';
 import { useAuthStore } from '@/stores/auth';
@@ -125,7 +126,7 @@ useMeta(() => ({
   meta: {
     description: { name: 'description', content: article.value?.excerpt ?? '' },
     ogTitle: { property: 'og:title', content: article.value?.title ?? '' },
-    ogImage: { property: 'og:image', content: article.value?.coverUrl || '/brand/banner.png' },
+    ogImage: { property: 'og:image', content: article.value?.coverUrl || `${SITE_URL}brand/banner.png` },
   },
 }));
 

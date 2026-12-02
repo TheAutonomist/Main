@@ -13,7 +13,6 @@
     "emulators": "firebase emulators:start --only auth,firestore",
     "seed": "node scripts/seed.mjs",
     "test:rules": "firebase emulators:exec --only auth,firestore \"node scripts/test-rules.mjs\"",
-    "deploy": "quasar build && firebase deploy --only hosting,firestore",
     "deploy:rules": "firebase deploy --only firestore",
     "postinstall": "quasar prepare --silent"
   },

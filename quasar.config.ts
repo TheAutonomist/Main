@@ -1,7 +1,8 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 import { defineConfig } from '#q-app';
+import { SITE_URL } from './src/config/site';
 
-export default defineConfig(() => {
+export default defineConfig((ctx) => {
   return {
     boot: ['firebase', 'auth'],
 
@@ -28,11 +29,15 @@ export default defineConfig(() => {
         vueShim: true,
       },
       vueRouterMode: 'history',
+      // GitHub Pages serves the site from a sub-path (/Main/); dev stays at the root
+      publicPath: ctx.prod ? new URL(SITE_URL).pathname : '/',
       env: {
         // typed manually in env.d.ts (only set for local emulator runs)
         ignoreType: ['import.meta.env.QCLI_EMULATOR'],
       },
     },
+
+    htmlVariables: { siteUrl: SITE_URL },
 
     devServer: {
       open: false,

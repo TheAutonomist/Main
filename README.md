@@ -1,6 +1,7 @@
 # 自治學人 The Autonomist
 
-Quasar v2 (Vue 3 + TypeScript + plain CSS) on Firebase (Auth + Firestore + Hosting).
+Quasar v2 (Vue 3 + TypeScript + plain CSS) on Firebase (Auth + Firestore), hosted on GitHub Pages
+at <https://theautonomist.github.io/Main/>.
 Photos live in a separate repo: [TheAutonomist/Storage](https://github.com/TheAutonomist/Storage), served from GitHub Pages.
 
 ## Develop
@@ -57,13 +58,21 @@ Firestore → `users/{your uid}` and set `role` to `developer`.
 
 ## Deploy
 
-One-time in the Firebase console: Authentication → enable **Google**, and add your
-domain under Authorized domains.
+Every push to `main` builds the site and publishes it to GitHub Pages
+(`.github/workflows/pages.yml`). Firestore rules and indexes are deployed separately:
 
 ```bash
 npm run deploy:rules   # firestore.rules + firestore.indexes.json
-npm run deploy         # build + hosting + firestore
 ```
+
+One-time setup:
+
+- GitHub → repo Settings → Pages → Source: **GitHub Actions**.
+- Firebase console → Authentication → enable **Google**, and add `theautonomist.github.io`
+  under Authorized domains.
+
+The base path comes from `SITE_URL` in `src/config/site.ts`. With a custom domain, set it to
+the domain's root URL and add a `public/CNAME` file.
 
 ## Notes
 
