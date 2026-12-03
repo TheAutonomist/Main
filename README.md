@@ -145,3 +145,10 @@ the Desktop config, `-e` on `claude mcp add`).
 - Client env vars need the `QCLI_` prefix (app-vite v3). `"true"` arrives as a boolean.
 - vue-tsc 3.3 mis-parses a literal `//` inside template attributes (e.g. `placeholder="https://…"`),
   which breaks type-checking for the rest of the template. Put such strings in `<script>`.
+
+
+## TODO
+
+- Domain
+- mails
+- privacy policies and user terms
