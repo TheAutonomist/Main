@@ -337,8 +337,17 @@ export function htmlToText(html) {
 
 /* ---------- output size ---------- */
 
-// Clients refuse or cut a tool result much over ~25k tokens; this keeps JSON text under that,
-// Chinese included
-export const OUTPUT_BUDGET = 60_000;
+// Claude Code refuses a tool result over 25k tokens by default (MAX_MCP_OUTPUT_TOKENS), and
+// article text is mostly Chinese, which costs about a token a character where JSON's ASCII
+// costs about one per 3. Budgets are in those estimated tokens, rounded up.
+export const OUTPUT_BUDGET = 20_000;
+export const WIDE_CHAR_COST = 1.2;
+
+export function outputCost(value) {
+  const text = JSON.stringify(value) ?? '';
+  let wide = 0;
+  for (let i = 0; i < text.length; i += 1) if (text.charCodeAt(i) > 0x7f) wide += 1;
+  return Math.ceil((text.length - wide) / 3 + wide * WIDE_CHAR_COST);
+}
 
 export const jsonSize = (value) => JSON.stringify(value).length;

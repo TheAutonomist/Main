@@ -78,7 +78,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     if (tool.firestore !== false) await checkLogin();
     const result = await tool.run(request.params.arguments || {}, { db });
     if (result && Array.isArray(result.content)) return result;
-    return { content: [{ type: 'text', text: JSON.stringify(result, null, 1) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(result) }] };
   } catch (error) {
     if (!(error instanceof ToolError)) console.error(`[${tool.name}]`, error);
     return { isError: true, content: [{ type: 'text', text: explain(error) }] };

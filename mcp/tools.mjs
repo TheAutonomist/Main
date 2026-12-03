@@ -11,6 +11,7 @@ import { PHOTO_BASE_URL, SITE_URL } from '../src/config/site.ts';
 import {
   OPERATORS,
   OUTPUT_BUDGET,
+  WIDE_CHAR_COST,
   SECRET_COLLECTIONS,
   SECRET_NOTE,
   ToolError,
@@ -23,6 +24,7 @@ import {
   groupName,
   htmlToText,
   jsonSize,
+  outputCost,
   valueAt,
 } from './values.mjs';
 
@@ -65,7 +67,7 @@ function fitItems(items, budget = OUTPUT_BUDGET) {
   const kept = [];
   let size = 0;
   for (const item of items) {
-    const itemSize = jsonSize(item);
+    const itemSize = outputCost(item);
     if (kept.length && size + itemSize > budget) return { kept, cut: true };
     kept.push(item);
     size += itemSize;
@@ -175,6 +177,7 @@ export const TOOLS = [
       properties: {
         id: { type: 'string', description: '文章 ID（articles/{id}）' },
         logs: { type: 'integer', description: '附上最近幾筆編輯紀錄，預設 20，0 = 不要' },
+        from: { type: 'integer', description: '長文分段讀：content_text 從第幾個字開始（上一段回傳的 content_range.to）' },
         html: { type: 'boolean', description: '也回傳原始 HTML（content_html、appendix_html）' },
       },
       required: ['id'],
@@ -205,14 +208,24 @@ export const TOOLS = [
       if (logs) {
         out.logs = logs.docs.map((d) => ({ id: d.id, ...encodeValue(d.data()) }));
       }
-      if (jsonSize(out) > OUTPUT_BUDGET) {
+      // Long articles come in parts: content_text from `from`, as much as fits
+      const total = out.content_text.length;
+      const from = clampInt(args.from, 0, 0, total);
+      out.content_text = out.content_text.slice(from);
+      let to = total;
+      if (outputCost(out) > OUTPUT_BUDGET && 'content_html' in out) {
         delete out.content_html;
         delete out.appendix_html;
-        const room = Math.max(2000, OUTPUT_BUDGET - jsonSize({ ...out, content_text: '' }));
-        if (out.content_text.length > room) {
-          out.content_text = out.content_text.slice(0, room);
-          out.note = '內文太長，已截斷；用 get_document 加 fields 分段讀';
-        }
+        out.html_omitted = '原始 HTML 太長，已省略；要 HTML 請用 get_document 加 fields: ["content"]';
+      }
+      if (outputCost(out) > OUTPUT_BUDGET) {
+        const room = Math.max(1000, OUTPUT_BUDGET - outputCost({ ...out, content_text: '' }));
+        to = Math.min(total, from + Math.floor(room / WIDE_CHAR_COST));
+        out.content_text = out.content_text.slice(0, to - from);
+      }
+      if (from || to < total) {
+        out.content_range = { from, to, total };
+        if (to < total) out.note = `內文太長，這裡是第 ${from}–${to} 字（共 ${total} 字）；用 from: ${to} 讀下一段`;
       }
       return out;
     },
@@ -452,7 +465,7 @@ export const TOOLS = [
         ? { exists: true, ...documentOut(snap), create_time: isoOf(snap.createTime) }
         : { path: ref.path, exists: false };
       if (subs) out.subcollections = subs.map((item) => item.id);
-      return jsonSize(out) > OUTPUT_BUDGET
+      return outputCost(out) > OUTPUT_BUDGET
         ? { ...oversizedDocument(out), subcollections: out.subcollections }
         : out;
     },
