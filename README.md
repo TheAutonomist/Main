@@ -93,6 +93,44 @@ One-time setup:
 The base path comes from `SITE_URL` in `src/config/site.ts`. With a custom domain, set it to
 the domain's root URL and add a `public/CNAME` file.
 
+## MCP (Claude Desktop)
+
+`mcp/` is a read-only MCP server that lets Claude Desktop read Firestore and the photo library.
+It runs on your own computer over stdio and reads with your Google login, so there is nothing
+to deploy (no Cloud Functions, no Blaze plan). It doesn't appear on claude.ai web or mobile.
+
+```bash
+cd mcp && npm install
+gcloud auth application-default login                       # an account that can view the-autonomist
+gcloud auth application-default set-quota-project the-autonomist
+```
+
+Claude Desktop → Settings → Developer → Edit Config, then add to `claude_desktop_config.json`
+and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "autonomist": {
+      "command": "/usr/local/bin/node",
+      "args": ["/absolute/path/to/Main/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Use the full path to Node 22.18+ (`which node`): Claude Desktop doesn't load your shell's `PATH`.
+Add `"env": { "FIRESTORE_EMULATOR_HOST": "127.0.0.1:8080" }` to read the local emulator instead.
+
+- Tools: `get_article` (body as plain text), `poll_results`, `list_photos`, `view_photo`,
+  `list_collections`, `get_document(s)`, `query`, `aggregate`, `group_by`, `scan`.
+- None of them writes, but the login behind them has full access (the Admin SDK skips
+  `firestore.rules`), so keep new tools read-only.
+- Ballots (`polls/*/votes`) are refused on every path, keeping the rules' promise that no one
+  sees who voted for whom.
+- Labels and URLs are imported straight from `src/constants.ts` and `src/config/site.ts` (Node
+  strips the types). Keep those two files to erasable TypeScript: no `enum` or `namespace`.
+
 ## Notes
 
 - Client env vars need the `QCLI_` prefix (app-vite v3). `"true"` arrives as a boolean.
